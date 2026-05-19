@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: posts-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: maieffat/scalable-backend:v2
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MONGO_URI
+          value: "mongodb://mongodb-0.mongodb-headless.posts-app.svc.cluster.local:27017,mongodb-1.mongodb-headless.posts-app.svc.cluster.local:27017,mongodb-2.mongodb-headless.posts-app.svc.cluster.local:27017/posts?replicaSet=rs0"
+        resources:
+          limits:
+           memory: "512Mi"
+           cpu: "500m"
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
